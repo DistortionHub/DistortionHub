@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sobre Distortion</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">Distortion</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="container" style="padding:64px 32px;">
+      <h1 style="font-size:36px;margin-bottom:12px">Sobre Distortion</h1>
+      <p id="typewriter" data-text="Distortion es un estudio independiente que crea experiencias de juego minimalistas y experimentales. Nuestro enfoque fusiona sonido, narrativa y estética monocromática para explorar emociones y percepción." style="color:var(--muted);max-width:760px;margin-bottom:8px"></p>
+      <div style="height:18px"></div>
+      <p id="sensitive">Las experiencias de Distortion pueden explorar temas sensibles y emociones intensas.<br>Nuestro propósito no es provocar daño, sino ofrecer espacios simbólicos donde cada persona pueda interpretar y reflexionar libremente.<br>La sensibilidad y el respeto son parte esencial de nuestra identidad.</p>
+      <p>
+        <button id="closeBtn" class="cta secondary" type="button">Cerrar y volver</button>
+      </p>
+    </section>
+      <style>
+      #typewriter{white-space:pre-wrap;font-size:16px}
+      #sensitive{max-width:760px;margin-top:28px;color:#ffffff;font-weight:700;line-height:1.6;opacity:0;transform:translateY(6px)}
+      .fade-in{display:block;animation:fadeIn 600ms cubic-bezier(.2,.9,.2,1) forwards}
+      @keyframes fadeIn{to{opacity:1;transform:none}}
+    </style>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><small>© Distortion</small></div>
+  </footer>
+
+  <script>
+    (function(){
+      var btn = document.getElementById('closeBtn');
+      if(btn){
+        btn.addEventListener('click', function(){
+          try{ if(window.opener && !window.opener.closed){ window.opener.focus(); } window.close(); setTimeout(function(){ if(!window.closed){ location.href = 'index.html'; } }, 300); }
+          catch(e){ location.href = 'index.html'; }
+        });
+      }
+
+      var el = document.getElementById('typewriter');
+      if(el){
+        var full = el.getAttribute('data-text') || el.textContent || '';
+        el.textContent = '';
+        var i = 0; function type(){
+          if(i <= full.length){ el.textContent = full.slice(0, i); i++; var delay = (full[i-1]==='.' || full[i-1]==='?') ? 220 : 28; setTimeout(type, delay); }
+          else { var s = document.getElementById('sensitive'); if(s){ s.classList.add('fade-in'); } }
+        }
+        setTimeout(type, 260);
+      }
+
+      (function(){
+        var size = 64;
+        var canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        var link = document.querySelector('link[rel~="icon"]') || document.createElement('link');
+        link.rel = 'icon'; document.head.appendChild(link);
+        var start = performance.now();
+        function draw(now){
+          var t = (now - start) / 1000;
+          var x = (Math.sin(t*0.9) + 1) / 2;
+          var grad = ctx.createLinearGradient(0,0,size, size);
+          grad.addColorStop(0, 'rgba(255,255,255,1)');
+          grad.addColorStop(Math.max(0, x-0.05), 'rgba(200,200,200,1)');
+          grad.addColorStop(Math.min(1, x+0.05), 'rgba(30,30,30,1)');
+          grad.addColorStop(1, 'rgba(0,0,0,1)');
+          ctx.clearRect(0,0,size,size);
+          ctx.fillStyle = grad; ctx.fillRect(0,0,size,size);
+          ctx.globalAlpha = 0.06; for(var i=0;i<3;i++){ ctx.fillStyle = 'rgba(255,255,255,'+ (0.02 + i*0.01) +')'; ctx.fillRect(0, Math.floor(size*(i*0.13 + (x*0.04))), size, 1); }
+          ctx.globalAlpha = 1;
+          link.href = canvas.toDataURL('image/png');
+          requestAnimationFrame(draw);
+        }
+        requestAnimationFrame(draw);
+      })();
+    })();
+  </script>
+</body>
+</html>
