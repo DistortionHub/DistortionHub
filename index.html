@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Distortion Studio</title>
     <link rel="stylesheet" href="styles.css">
-    <meta name="description" content="Portafolio minimalista en blanco y negro del estudio de juegos Distortion." />
+    <meta name="description" content="Experiencias de Distortion." />
     <link rel="icon" href="Logo.png" type="image/png">
 </head>
 <body>
@@ -17,6 +17,12 @@
                 <a class="nav-cta" href="https://www.roblox.com/es/communities/35937349/Distortion-G#!/about" target="_blank" rel="noopener noreferrer">Comunidad</a>
                 <a href="#about">Acerca</a>
                 <a href="#contact">Contacto</a>
+                <div class="theme-toggle">
+                    <input type="checkbox" id="themeToggle" class="theme-checkbox">
+                    <label for="themeToggle" class="theme-label">
+                        <span class="theme-text">Dark</span>
+                    </label>
+                </div>
             </nav>
         </div>
     </header>
@@ -37,12 +43,12 @@
             <h2 class="section-title">Experiencias</h2>
             <div class="grid">
                 <article class="card">
-                    <div class="thumb" aria-hidden="true">
-                        <img src="Images/PsychicDismay.png" alt="Portada Psychic Dismay">
+                    <div class="thumb" aria-hidden="true" data-game="Psychic Dismay">
+                        <div class="carousel-container"></div>
                     </div>
                     <div class="card-body">
                         <h3>Psychic Dismay</h3>
-                        <p class="meta">Experiencia psicológica — 2023</p>
+                        <p class="meta">Experiencia psicológica — 2024</p>
                         <p class="desc">Una experiencia intensa que explora los transtornos mentales y como pueden dañar a una persona, sobre todo, una critica social.</p>
                         <p style="margin-top:12px">
                             <a href="https://www.roblox.com/es/games/102928944786319/Psychic-Dismay?gameSetTypeId=100000003&homePageSessionInfo=d83d5383-3c59-41e3-a731-e2a2908b0545&isAd=false&numberOfLoadedTiles=187&page=homePage&placeId=102928944786319&playContext=homePage&position=16&positionInRow=4.699999999999999&rowOnPage=3&sortPos=2&universeId=6785549722" target="_blank" rel="noopener noreferrer" style="background:#ffffff;color:#000000;border:1px solid rgba(0,0,0,0.08);padding:8px 12px;text-decoration:none;border-radius:4px;display:inline-block">Jugar</a>
@@ -51,10 +57,8 @@
                 </article>
 
                 <article class="card">
-                    <div class="thumb" aria-hidden="true">
-                        <svg viewBox="0 0 600 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="100%" height="100%" fill="#000"/>
-                        </svg>
+                    <div class="thumb" aria-hidden="true" data-game="Daily routine">
+                        <div class="carousel-container"></div>
                     </div>
                     <div class="card-body">
                         <h3>Daily routine</h3>
@@ -85,6 +89,155 @@
         </div>
     </footer>
     <script>
+        (function(){
+            const themeToggle = document.getElementById('themeToggle');
+            const body = document.body;
+            const themeText = document.querySelector('.theme-text');
+            
+            const savedTheme = localStorage.getItem('theme');
+            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+            
+            if(savedTheme === 'light' || (!savedTheme && prefersLight)) {
+                body.classList.add('light-theme');
+                themeToggle.checked = true;
+                themeText.textContent = 'Light';
+            } else {
+                themeText.textContent = 'Dark';
+            }
+            
+            themeToggle.addEventListener('change', () => {
+                body.classList.toggle('light-theme');
+                const theme = body.classList.contains('light-theme') ? 'Light' : 'Dark';
+                themeText.textContent = theme;
+                localStorage.setItem('theme', theme);
+            });
+        })();
+        
+        (function(){
+            const carousels = {};
+            
+            document.querySelectorAll('.thumb[data-game]').forEach(thumb => {
+                const gameName = thumb.getAttribute('data-game');
+                const container = thumb.querySelector('.carousel-container');
+                const card = thumb.closest('.card');
+                
+                if(!container) return;
+                
+                card.addEventListener('mouseenter', () => {
+                    card.classList.add('zoom-hover');
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    card.classList.remove('zoom-hover');
+                });
+                
+                loadGameImages(gameName, container, (images) => {
+                    if(images.length > 0) {
+                        carousels[gameName] = {
+                            container: container,
+                            images: images,
+                            current: 0,
+                            interval: null
+                        };
+                        initCarousel(gameName);
+                    }
+                });
+            });
+            
+            function loadGameImages(gameName, container, callback) {
+                const images = [];
+                let loaded = 0;
+                let attempted = 0;
+                const maxAttempts = 20;
+                function tryLoadImage(index) {
+                    if(index >= maxAttempts) {
+                        if(images.length === 0) {
+                            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                            svg.setAttribute('viewBox', '0 0 600 360');
+                            svg.setAttribute('preserveAspectRatio', 'none');
+                            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                            rect.setAttribute('width', '100%');
+                            rect.setAttribute('height', '100%');
+                            rect.setAttribute('fill', '#000');
+                            svg.appendChild(rect);
+                            container.appendChild(svg);
+                        }
+                        callback(images);
+                        return;
+                    }
+                    
+                    attempted++;
+                    const filename = `${gameName.replace(/\s+/g, '')}${index > 1 ? index : ''}.png`;
+                    const imgPath = `Portadas/${gameName}/${filename}`;
+                    
+                    const img = new Image();
+                    img.onload = () => {
+                        images.push(imgPath);
+                        loaded++;
+                        tryLoadImage(index + 1);
+                    };
+                    img.onerror = () => {
+                        tryLoadImage(index + 1);
+                    };
+                    img.src = imgPath;
+                }
+                
+                tryLoadImage(1);
+            }
+            
+            function initCarousel(gameName) {
+                const carousel = carousels[gameName];
+                const container = carousel.container;
+                
+                carousel.images.forEach((src, i) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.className = 'carousel-image' + (i === 0 ? ' active' : '');
+                    img.alt = `${gameName} portada ${i + 1}`;
+                    container.appendChild(img);
+                });
+                
+                if(carousel.images.length > 1) {
+                    carousel.interval = setInterval(() => {
+                        const images = container.querySelectorAll('.carousel-image');
+                        images[carousel.current].classList.remove('active');
+                        carousel.current = (carousel.current + 1) % images.length;
+                        images[carousel.current].classList.add('active');
+                    }, 10000); 
+                }
+            }
+        })();
+        
+        (function(){
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.about, .contact, .section-title').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s cubic-bezier(.2,.9,.2,1), transform 0.6s cubic-bezier(.2,.9,.2,1)';
+                observer.observe(el);
+            });
+            
+            document.querySelectorAll('a:not(.nav-cta)').forEach(link => {
+                link.addEventListener('mouseenter', function() {
+                    this.style.transition = 'color 0.3s ease';
+                });
+            });
+        })();
+        
         document.addEventListener('click', function(e){
             var a = e.target.closest && e.target.closest('a');
             if(!a) return;
@@ -94,7 +247,10 @@
                 if(target){
                     e.preventDefault();
                     target.scrollIntoView({behavior:'smooth', block:'start'});
-                    try{ history.pushState(null,'',href); }catch(err){ location.hash = href; }
+                    if(href !== '#portfolio'){
+                        try{ history.pushState(null,'',href); }catch(err){ location.hash = href; }
+                    }
+                    a.blur();
                 }
             }
         });
@@ -102,6 +258,7 @@
             var aboutBtn = document.getElementById('aboutBtn');
             if(!aboutBtn) return;
             aboutBtn.addEventListener('click', function(){
+                this.blur();
                 try{
                     var w = window.open('sobre.html', '_blank');
                     if(w){ w.focus(); }
